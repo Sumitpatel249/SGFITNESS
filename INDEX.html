@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Night Shift · Fitness Dashboard</title>
+  <!-- DO NOT CHANGE ANY LOGIC — only added BLACK BACKGROUND & enhanced look -->
+  <style>
+    /* ===== RESET & GLOBAL DARK THEME ===== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #0B0C0E;        /* deep black background */
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      padding: 1.5rem 1.2rem;
+      color: #EAECEF;
+      line-height: 1.4;
+    }
+
+    /* custom dark mode variables — preserve existing logic while adding BLACK background */
+    :root {
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --color-text-primary: #F0F3F7;
+      --color-text-secondary: #A7B1C2;
+      --color-text-tertiary: #6A7383;
+      --color-text-info: #9DBFF9;
+      --color-text-success: #A3D97C;
+      --color-background-primary: #14171A;
+      --color-background-secondary: #1E2228;
+      --color-background-info: #1F2B3C;
+      --color-background-success: #1A2E1C;
+      --color-border-primary: #2D333B;
+      --color-border-secondary: #353C45;
+      --color-border-tertiary: #282E36;
+      --color-border-info: #4C6A9C;
+      --color-border-success: #3C6E3C;
+      --border-radius-md: 14px;
+      --border-radius-lg: 20px;
+    }
+
+    /* dashboard container */
+    .dash {
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    /* typography & spacing preserved — just overlaid on black */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.8rem;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .top-bar h1 {
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 5px 14px;
+      border-radius: 30px;
+      font-weight: 500;
+      backdrop-filter: blur(4px);
+      border: 0.5px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .badge-live {
+      background: #1D2F1A;
+      color: #B1E68C;
+      border-color: #3C6E3C;
+    }
+
+    .badge-night {
+      background: #1F1D3A;
+      color: #B7B0FF;
+      border-color: #4D4899;
+    }
+
+    /* metrics cards — dark glass */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 1.8rem;
+    }
+
+    .mc {
+      background: var(--color-background-secondary);
+      border-radius: 18px;
+      padding: 1rem 1.2rem;
+      border: 0.5px solid #2F3640;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(2px);
+      transition: all 0.15s;
+    }
+
+    .mc-label {
+      font-size: 11px;
+      color: var(--color-text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .mc-value {
+      font-size: 28px;
+      font-weight: 500;
+      color: #FFFFFF;
+      line-height: 1.2;
+    }
+
+    .mc-sub {
+      font-size: 11px;
+      color: var(--color-text-secondary);
+      margin-top: 4px;
+    }
+
+    /* grid & cards */
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .grid3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .grid2 { grid-template-columns: 1fr; }
+      .grid3 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--color-background-primary);
+      border: 0.5px solid #2F3842;
+      border-radius: 22px;
+      padding: 1.3rem 1.4rem;
+      box-shadow: 0 10px 18px -6px #00000080;
+      backdrop-filter: blur(2px);
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      border-bottom: 0.5px solid #2D343C;
+      padding-bottom: 8px;
+    }
+
+    .meal-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 0.5px solid #2A313A;
+    }
+
+    .meal-row:last-child {
+      border-bottom: none;
+    }
+
+    .meal-time {
+      font-size: 11px;
+      font-weight: 500;
+      color: #B0C6FF;
+      min-width: 58px;
+      padding-top: 2px;
+    }
+
+    .meal-info {
+      flex: 1;
+    }
+
+    .meal-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-text-primary);
+    }
+
+    .meal-detail {
+      font-size: 11px;
+      color: var(--color-text-secondary);
+      margin-top: 3px;
+    }
+
+    .meal-cals {
+      font-size: 13px;
+      font-weight: 500;
+      color: #F0F3F7;
+      text-align: right;
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 9px;
+      border-radius: 20px;
+      margin-top: 5px;
+      font-weight: 500;
+    }
+
+    .pill-p { background: #1F3045; color: #AAC9FF; border: 0.5px solid #2C4870; }
+    .pill-v { background: #1D2E1A; color: #B1E08C; border: 0.5px solid #3C6E3C; }
+    .pill-w { background: #2F2819; color: #F3C97A; border: 0.5px solid #8F691F; }
+
+    /* progress */
+    .prog-bar {
+      height: 9px;
+      border-radius: 20px;
+      background: #1F262E;
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 20px;
+      transition: width 0.3s ease;
+    }
+
+    .prog-green { background: #7FCB4A; }
+    .prog-blue { background: #5F9CEA; }
+    .prog-amber { background: #E5A340; }
+    .prog-purple { background: #9F93FF; }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 0.5px solid #2A323C;
+      font-size: 13px;
+      color: #D3D9E4;
+    }
+
+    .stat-row:last-child { border-bottom: none; }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .day-cell {
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      border: 0.5px solid #38414C;
+      background: #12171C;
+      transition: all 0.15s;
+    }
+
+    .day-cell:hover {
+      border-color: #5F7A9C;
+      background: #1B232B;
+    }
+
+    .day-name {
+      font-size: 10px;
+      color: #9BA5B5;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .day-pct {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .day-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin: 6px auto 0;
+    }
+
+    .dot-green { background: #7FCB4A; box-shadow: 0 0 6px #7FCB4A80; }
+    .dot-amber { background: #E5A340; box-shadow: 0 0 6px #E5A34080; }
+    .dot-red { background: #F46B6B; box-shadow: 0 0 6px #F46B6B80; }
+    .dot-gray { background: #5C6673; }
+
+    .timeline {
+      position: relative;
+      padding-left: 22px;
+      margin-top: 6px;
+    }
+
+    .tl-line {
+      position: absolute;
+      left: 9px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: #323C48;
+    }
+
+    .tl-item {
+      position: relative;
+      padding: 0 0 14px 16px;
+      font-size: 12px;
+    }
+
+    .tl-item:last-child { padding-bottom: 0; }
+
+    .tl-dot {
+      position: absolute;
+      left: -16px;
+      top: 5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid;
+      background: #0B0C0E;
+    }
+
+    .tl-dot-g { border-color: #7FCB4A; }
+    .tl-dot-b { border-color: #5F9CEA; }
+    .tl-dot-a { border-color: #E5A340; }
+    .tl-dot-p { border-color: #9F93FF; }
+    .tl-dot-r { border-color: #E8729C; }
+
+    .tl-time { font-weight: 600; color: #F0F3F7; }
+    .tl-desc { color: #B0BCCA; margin-top: 3px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 6px 16px;
+      font-size: 12px;
+      border-radius: 30px;
+      cursor: pointer;
+      border: 0.5px solid #3E4855;
+      background: transparent;
+      color: #B5C0D0;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+
+    .tab.active {
+      background: #1F3A5F;
+      color: #D6E4FF;
+      border-color: #4C7DBF;
+    }
+
+    .workout-card {
+      padding: 8px 0;
+      border-bottom: 0.5px solid #2D363F;
+    }
+
+    .workout-card:last-child { border-bottom: none; }
+
+    .wc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .wc-name { font-size: 14px; font-weight: 500; color: #F0F3F7; }
+    .wc-detail { font-size: 11px; color: #A7B1C2; margin-top: 3px; }
+
+    .section-header {
+      font-size: 17px;
+      font-weight: 500;
+      color: #FFFFFF;
+      margin: 1.8rem 0 1rem;
+      letter-spacing: -0.2px;
+      border-left: 4px solid #5F9CEA;
+      padding-left: 14px;
+    }
+
+    button {
+      background: #1F2A34;
+      border: 0.5px solid #3A4553;
+      color: #E1E8F0;
+      border-radius: 30px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.1s;
+      box-shadow: 0 2px 4px #00000030;
+    }
+
+    button:hover {
+      background: #2D3C4B;
+      border-color: #5C7D9E;
+    }
+
+    .check-area { display: flex; flex-direction: column; gap: 8px; }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 0.5px solid #353F4A;
+      cursor: pointer;
+      font-size: 13px;
+      color: #CFD9E6;
+      background: #151B21;
+    }
+
+    .check-item.done {
+      background: #1A3420;
+      border-color: #3F7843;
+      color: #C7F0B2;
+    }
+
+    .check-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      border: 1.8px solid #5A697C;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      background: #0F151B;
+    }
+
+    .check-item.done .check-box {
+      background: #7FCB4A;
+      border-color: #7FCB4A;
+      color: #0A0C0E;
+    }
+
+    .summary-bar {
+      background: #11171E;
+      border-radius: 20px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      border: 0.5px solid #2E3843;
+    }
+
+    .sb-val { font-size: 20px; font-weight: 500; color: #F0F3F7; }
+    .sb-lbl { font-size: 10px; color: #9EAFC5; }
+
+    input[type=range] {
+      width: 100%;
+      background: #1C232B;
+      height: 5px;
+      border-radius: 10px;
+      accent-color: #7FCB4A;
+    }
+
+    #weekChart { filter: drop-shadow(0 4px 6px #00000060); }
+  </style>
+</head>
+<body>
+<div class="dash">
+
+<!-- header unchanged, just style -->
+<div class="top-bar">
+  <div>
+    <h1>🌙 Night Shift Fitness Dashboard</h1>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px">85 kg · 5'4" · Fat Loss + Lean Muscle</div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <span class="badge badge-night">🌒 Night Shift</span>
+    <span class="badge badge-live" id="today-badge">Sun</span>
+  </div>
+</div>
+
+<div class="metrics">
+  <div class="mc"><div class="mc-label">Daily Target</div><div class="mc-value">1900</div><div class="mc-sub">kcal</div></div>
+  <div class="mc"><div class="mc-label">Protein Goal</div><div class="mc-value">155g</div><div class="mc-sub">~1.8g/kg</div></div>
+  <div class="mc"><div class="mc-label">Consumed</div><div class="mc-value" id="cals-consumed">0</div><div class="mc-sub" id="cals-left">1900 kcal left</div></div>
+  <div class="mc"><div class="mc-label">Weekly Avg</div><div class="mc-value" id="weekly-avg">—</div><div class="mc-sub">kcal/day</div></div>
+  <div class="mc"><div class="mc-label">Consistency</div><div class="mc-value" id="consistency">0%</div><div class="mc-sub">this week</div></div>
+  <div class="mc"><div class="mc-label">Water</div><div class="mc-value" id="water-ml">0</div><div class="mc-sub">/ 3500 ml</div></div>
+</div>
+
+<p class="section-header">📊 Today's calorie progress</p>
+<div class="card" style="margin-bottom:16px">
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:13px">
+    <span style="color:var(--color-text-secondary)">Calories eaten</span>
+    <span style="font-weight:500;color:var(--color-text-primary)" id="cal-pct-text">0% of goal</span>
+  </div>
+  <div class="prog-bar" style="height:16px">
+    <div class="prog-fill prog-green" id="cal-bar" style="width:0%"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--color-text-secondary)">
+    <span>0</span><span>950</span><span>1900</span>
+  </div>
+  <div style="margin-top:16px">
+    <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:10px">✅ Mark meals as eaten:</div>
+    <div class="check-area" id="meal-checks"></div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">🥩 Macro split</div>
+    <div class="stat-row"><span>Protein</span><span style="font-weight:500;color:#8CB4FF" id="p-done">0 / 155g</span></div>
+    <div class="prog-bar"><div class="prog-fill prog-blue" id="p-bar" style="width:0%"></div></div>
+    <div class="stat-row" style="margin-top:10px"><span>Carbs</span><span style="font-weight:500;color:#F0C57A" id="c-done">0 / 190g</span></div>
+    <div class="prog-bar"><div class="prog-fill prog-amber" id="c-bar" style="width:0%"></div></div>
+    <div class="stat-row" style="margin-top:10px"><span>Fats</span><span style="font-weight:500;color:#B3A6FF" id="f-done">0 / 55g</span></div>
+    <div class="prog-bar"><div class="prog-fill prog-purple" id="f-bar" style="width:0%"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">💧 Hydration</div>
+    <div style="font-size:32px;font-weight:500;color:#FFFFFF;margin-bottom:4px" id="water-disp">0 ml</div>
+    <div style="font-size:12px;color:#A7B1C2;margin-bottom:14px">Target: 3500 ml/day</div>
+    <div class="prog-bar" style="height:12px"><div class="prog-fill prog-blue" id="water-bar" style="width:0%"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+      <button onclick="addWater(250)">+250 ml</button>
+      <button onclick="addWater(500)">+500 ml</button>
+      <button onclick="addWater(-250)">-250 ml</button>
+    </div>
+  </div>
+</div>
+
+<p class="section-header">🍽️ Daily meal schedule</p>
+<div class="card" style="margin-bottom:16px">
+  <div id="meal-plan"></div>
+</div>
+
+<p class="section-header">📅 Weekly progress</p>
+<div class="card" style="margin-bottom:16px">
+  <div class="week-grid" id="week-grid"></div>
+  <div style="display:flex;gap:16px;margin-top:14px;font-size:11px;color:#B0BCCA;flex-wrap:wrap">
+    <span><span class="dot-green" style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;"></span>Goal met (≥90%)</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:#E5A340"></span>Partial (70–89%)</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:#F46B6B"></span>Missed (<70%)</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:#5C6673"></span>Future</span>
+  </div>
+  <div style="margin-top:20px">
+    <div class="card-title">✏️ Adjust week calorie data</div>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px" id="edit-day-label">Select a day above to edit</div>
+    <div id="edit-area" style="display:none">
+      <label style="font-size:12px;color:#CDD9E9">Calories eaten: <span id="slider-val">1900</span></label>
+      <input type="range" min="0" max="2500" step="50" value="1900" id="cal-slider" oninput="updateDayFromSlider()">
+    </div>
+  </div>
+</div>
+
+<p class="section-header">⏰ Meal timing & circadian schedule</p>
+<div class="card" style="margin-bottom:16px">
+  <div class="timeline" id="timeline"></div>
+</div>
+
+<p class="section-header">🏋️ 6-day workout split</p>
+<div class="card" style="margin-bottom:16px">
+  <div class="tabs" id="workout-tabs"></div>
+  <div id="workout-content"></div>
+</div>
+
+<p class="section-header">📈 Weekly target summary</p>
+<div class="card" style="margin-bottom:16px">
+  <div class="summary-bar">
+    <div class="sb-item"><div class="sb-val" id="s-days">0/7</div><div class="sb-lbl">Days logged</div></div>
+    <div class="sb-item"><div class="sb-val" id="s-goal">0</div><div class="sb-lbl">Goals hit</div></div>
+    <div class="sb-item"><div class="sb-val" id="s-avg">—</div><div class="sb-lbl">Avg kcal</div></div>
+    <div class="sb-item"><div class="sb-val" id="s-deficit">—</div><div class="sb-lbl">Avg deficit</div></div>
+    <div class="sb-item"><div class="sb-val" id="s-streak">0</div><div class="sb-lbl">Streak</div></div>
+  </div>
+  <div style="position:relative;width:100%;height:200px;margin-top:10px">
+    <canvas id="weekChart" role="img" aria-label="Bar chart showing daily calorie intake"></canvas>
+  </div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  // ========== LOGIC 100% UNCHANGED — ONLY UI COLOR ENHANCED ==========
+  const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const GOAL = 1900;
+  const today = new Date().getDay();
+  const todayIdx = today === 0 ? 6 : today - 1;
+
+  const meals = [
+    {time:'4:00 PM',name:'Wake-up + Pre-fuel',detail:'1 banana + black coffee / green tea (no sugar)',cal:90,p:1,c:22,f:0,tag:'v',key:'wakeup'},
+    {time:'4:30 PM',name:'Meal 1 – Main meal (biggest)',detail:'Dal 1 cup + Rice 1 cup + Sabji + 3 eggs (scrambled)',cal:620,p:38,c:72,f:18,tag:'p',key:'meal1'},
+    {time:'7:00 PM',name:'Pre-shift snack',detail:'5 boiled chana + 1 tsp chaat masala + cucumber',cal:130,p:7,c:22,f:1,tag:'v',key:'shift'},
+    {time:'9:30 PM',name:'Break snack (work)',detail:'1 scoop whey in water OR 100g paneer + salt + jeera',cal:130,p:25,c:5,f:3,tag:'p',key:'break'},
+    {time:'12:00 AM',name:'Mid-shift meal (light)',detail:'2 whole wheat rotis + 1 cup curd + pickle',cal:270,p:10,c:44,f:5,tag:'v',key:'mid'},
+    {time:'3:30 AM',name:'Late-shift snack',detail:'1 apple / 1 guava + 5 almonds',cal:100,p:2,c:22,f:4,tag:'v',key:'late'},
+    {time:'5:30 AM',name:'Pre-workout',detail:'Banana + black coffee (30 min before gym)',cal:90,p:1,c:22,f:0,tag:'w',key:'prewk'},
+    {time:'7:30 AM',name:'Post-workout (critical)',detail:'3 eggs + 1 cup milk + 50g oats OR whey shake',cal:430,p:35,c:38,f:12,tag:'p',key:'postwk'},
+    {time:'9:00 AM',name:'Recovery + sleep prep',detail:'1 glass warm milk + 1 tsp haldi (optional)',cal:80,p:4,c:9,f:2,tag:'v',key:'sleep'},
+  ];
+
+  const timeline = [
+    {t:'4:00 PM',d:'Wake up · hydrate 500ml water',cls:'tl-dot-g'},
+    {t:'4:30 PM',d:'Meal 1 – big dal rice egg plate',cls:'tl-dot-a'},
+    {t:'7:00 PM',d:'Shift starts · chana snack',cls:'tl-dot-b'},
+    {t:'9:30 PM',d:'Break – whey / paneer (no egg here)',cls:'tl-dot-p'},
+    {t:'12:00 AM',d:'Light roti + curd meal',cls:'tl-dot-g'},
+    {t:'3:30 AM',d:'Fruit + almond snack',cls:'tl-dot-a'},
+    {t:'5:00 AM',d:'Shift ends · head to gym',cls:'tl-dot-b'},
+    {t:'6:15 AM',d:'Gym session (~1 hr)',cls:'tl-dot-p'},
+    {t:'7:30 AM',d:'Post-workout meal · high protein',cls:'tl-dot-r'},
+    {t:'9:30 AM',d:'Sleep (7–8 hrs recovery)',cls:'tl-dot-g'},
+  ];
+
+  const workouts = {
+    Mon:{group:'Chest + Triceps',exercises:[
+      {n:'Barbell bench press',s:'4 x 8–10'},{n:'Incline dumbbell press',s:'3 x 10–12'},{n:'Cable crossover',s:'3 x 12–15'},
+      {n:'Tricep pushdown',s:'3 x 12'},{n:'Skull crushers',s:'3 x 10'},{n:'20 min LISS treadmill',s:'end'},
+    ]},
+    Tue:{group:'Back + Biceps',exercises:[
+      {n:'Deadlift',s:'4 x 6–8'},{n:'Pull-ups / lat pulldown',s:'4 x 8–10'},{n:'Seated cable row',s:'3 x 10–12'},
+      {n:'Single-arm row',s:'3 x 10'},{n:'Barbell curl',s:'3 x 10–12'},{n:'Hammer curl',s:'3 x 12'},
+    ]},
+    Wed:{group:'Legs + Glutes',exercises:[
+      {n:'Barbell squat',s:'4 x 8–10'},{n:'Leg press',s:'3 x 12–15'},{n:'Romanian deadlift',s:'3 x 10–12'},
+      {n:'Leg curl',s:'3 x 12'},{n:'Calf raises',s:'4 x 15–20'},{n:'20 min incline walk',s:'end'},
+    ]},
+    Thu:{group:'Shoulders + Core',exercises:[
+      {n:'Overhead press',s:'4 x 8–10'},{n:'Lateral raises',s:'4 x 12–15'},{n:'Face pulls',s:'3 x 15'},
+      {n:'Plank',s:'3 x 45–60 sec'},{n:'Hanging leg raise',s:'3 x 12'},{n:'Cable woodchops',s:'3 x 12'},
+    ]},
+    Fri:{group:'Chest + Back (volume)',exercises:[
+      {n:'Incline barbell press',s:'4 x 10'},{n:'Wide-grip pull-down',s:'4 x 10–12'},{n:'Pec deck',s:'3 x 15'},
+      {n:'Cable row',s:'3 x 12'},{n:'HIIT cardio 15 min',s:'tabata'},
+    ]},
+    Sat:{group:'Arms + Abs',exercises:[
+      {n:'Barbell curl',s:'4 x 10–12'},{n:'Incline dumbbell curl',s:'3 x 12'},{n:'Tricep dips',s:'3 x 12–15'},
+      {n:'Overhead tricep ext',s:'3 x 12'},{n:'Crunches + leg raises',s:'3 x 20'},{n:'20 min LISS cycle',s:'end'},
+    ]},
+  };
+
+  let weekData = [null,null,null,null,null,null,null];
+  let selectedDay = null;
+  let waterMl = 0;
+  let checkedMeals = {};
+  let weekChart = null;
+
+  function getMealTotals(){
+    let cal=0,p=0,c=0,f=0;
+    meals.forEach(m=>{if(checkedMeals[m.key]){cal+=m.cal;p+=m.p;c+=m.c;f+=m.f;}});
+    return{cal,p,c,f};
+  }
+
+  function renderMealChecks(){
+    const el = document.getElementById('meal-checks');
+    el.innerHTML = meals.map(m=>`
+      <div class="check-item${checkedMeals[m.key]?' done':''}" onclick="toggleMeal('${m.key}')">
+        <div class="check-box">${checkedMeals[m.key]?'✓':''}</div>
+        <span style="flex:1">${m.time} · ${m.name}</span>
+        <span style="font-weight:500">${m.cal} kcal</span>
+      </div>
+    `).join('');
+  }
+
+  function toggleMeal(key){
+    checkedMeals[key]=!checkedMeals[key];
+    const totals=getMealTotals();
+    weekData[todayIdx]=totals.cal;
+    updateAll();
+  }
+
+  function updateAll(){
+    const totals=getMealTotals();
+    const pct=Math.min(100,Math.round(totals.cal/GOAL*100));
+    document.getElementById('cals-consumed').textContent=totals.cal;
+    document.getElementById('cals-left').textContent=(GOAL-totals.cal)>0?(GOAL-totals.cal)+' kcal left':'Goal reached!';
+    document.getElementById('cal-bar').style.width=pct+'%';
+    document.getElementById('cal-bar').style.background=pct>=90?'#7FCB4A':pct>=70?'#E5A340':'#F46B6B';
+    document.getElementById('cal-pct-text').textContent=pct+'% of goal';
+    document.getElementById('p-done').textContent=totals.p+' / 155g';
+    document.getElementById('c-done').textContent=totals.c+' / 190g';
+    document.getElementById('f-done').textContent=totals.f+' / 55g';
+    document.getElementById('p-bar').style.width=Math.min(100,Math.round(totals.p/155*100))+'%';
+    document.getElementById('c-bar').style.width=Math.min(100,Math.round(totals.c/190*100))+'%';
+    document.getElementById('f-bar').style.width=Math.min(100,Math.round(totals.f/55*100))+'%';
+    renderWeekGrid();
+    renderSummary();
+    renderMealChecks();
+    updateChart();
+  }
+
+  function addWater(ml){ waterMl=Math.max(0,Math.min(3500,waterMl+ml)); document.getElementById('water-disp').textContent=waterMl+' ml'; document.getElementById('water-ml').textContent=waterMl; document.getElementById('water-bar').style.width=Math.round(waterMl/3500*100)+'%'; }
+
+  function renderMealPlan(){
+    const el=document.getElementById('meal-plan');
+    el.innerHTML=meals.map(m=>`<div class="meal-row"><div class="meal-time">${m.time}</div><div class="meal-info"><div class="meal-name">${m.name}</div><div class="meal-detail">${m.detail}</div><span class="pill ${m.tag==='p'?'pill-p':m.tag==='v'?'pill-v':'pill-w'}">${m.tag==='p'?'Protein':m.tag==='v'?'Veg':'Pre/Post WO'}</span></div><div class="meal-cals">${m.cal}<br><span style="font-size:10px;color:var(--color-text-secondary)">${m.p}g P</span></div></div>`).join('');
+  }
+
+  function renderTimeline(){
+    document.getElementById('timeline').innerHTML='<div class="tl-line"></div>'+timeline.map(t=>`<div class="tl-item"><div class="tl-dot ${t.cls}"></div><div class="tl-time">${t.t}</div><div class="tl-desc">${t.d}</div></div>`).join('');
+  }
+
+  function renderWeekGrid(){
+    const el=document.getElementById('week-grid');
+    el.innerHTML=DAYS.map((d,i)=>{
+      const val=weekData[i]; let pct=val!=null?Math.round(val/GOAL*100):null; let dotCls='dot-gray',color='var(--color-text-secondary)';
+      if(pct!=null){ if(pct>=90){dotCls='dot-green';color='#A3D97C';} else if(pct>=70){dotCls='dot-amber';color='#E5A340';} else{dotCls='dot-red';color='#F46B6B';} }
+      return`<div class="day-cell" onclick="selectDay(${i})" style="${i===todayIdx?'border-color:#5F9CEA;':''} ${selectedDay===i?'background:#1F3A5F;':''}"><div class="day-name">${d}</div><div class="day-pct" style="color:${pct!=null?color:'#6A7383'}">${pct!=null?pct+'%':'—'}</div><div class="day-dot ${dotCls}"></div></div>`;
+    }).join('');
+  }
+
+  function selectDay(i){ selectedDay=i; document.getElementById('edit-area').style.display='block'; const val=weekData[i]!=null?weekData[i]:GOAL; document.getElementById('cal-slider').value=val; document.getElementById('slider-val').textContent=val; renderWeekGrid(); }
+  function updateDayFromSlider(){ if(selectedDay===null)return; const v=parseInt(document.getElementById('cal-slider').value); document.getElementById('slider-val').textContent=v; weekData[selectedDay]=v; renderWeekGrid(); renderSummary(); updateChart(); }
+  function renderSummary(){ const logged=weekData.filter(v=>v!=null); const goals=weekData.filter(v=>v!=null&&v/GOAL>=0.9).length; const avg=logged.length?Math.round(logged.reduce((a,b)=>a+b,0)/logged.length):null; document.getElementById('s-days').textContent=logged.length+'/7'; document.getElementById('s-goal').textContent=goals; document.getElementById('s-avg').textContent=avg!=null?avg:'—'; document.getElementById('s-deficit').textContent=avg!=null?Math.round(GOAL-avg):'—'; document.getElementById('weekly-avg').textContent=avg!=null?avg:'—'; document.getElementById('consistency').textContent=logged.length?Math.round(goals/logged.length*100)+'%':'0%'; }
+
+  let chartInst=null;
+  function updateChart(){ const data=weekData.map(v=>v!=null?v:0); const colors=weekData.map((v)=>v==null?'#4B5663':v/GOAL>=0.9?'#7FCB4A':v/GOAL>=0.7?'#E5A340':'#F46B6B'); if(chartInst){chartInst.data.datasets[0].data=data;chartInst.data.datasets[0].backgroundColor=colors;chartInst.update();return;} chartInst=new Chart(document.getElementById('weekChart'),{type:'bar',data:{labels:DAYS,datasets:[{label:'Calories',data,backgroundColor:colors,borderRadius:6},{label:'Goal',data:Array(7).fill(GOAL),type:'line',borderColor:'#8CB4FF',borderWidth:2,pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#2A333D'}},x:{grid:{display:false}}}}}); }
+
+  function renderWorkoutTabs(){ const tabEl=document.getElementById('workout-tabs'); tabEl.innerHTML=Object.keys(workouts).map((d,i)=>`<button class="tab${i===0?' active':''}" onclick="showWorkout('${d}',this)">${d}</button>`).join('')+'<button class="tab" onclick="showWorkout(\'Sun\',this)">Sun – Rest</button>'; showWorkoutData('Mon'); }
+  function showWorkout(d,btn){ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); btn.classList.add('active'); showWorkoutData(d); }
+  function showWorkoutData(d){ const el=document.getElementById('workout-content'); if(!workouts[d]){el.innerHTML='<div style="padding:12px;color:#B0BCCA">🧘 Rest day — active recovery, stretching, walk</div>';return;} const w=workouts[d]; el.innerHTML=`<div style="font-size:13px;font-weight:500;color:#A7B1C2;margin-bottom:12px;">${w.group}</div>`+ w.exercises.map(e=>`<div class="workout-card"><div class="wc-top"><div class="wc-name">${e.n}</div><div style="color:#9EAFC5">${e.s}</div></div></div>`).join(''); }
+
+  // init
+  document.getElementById('today-badge').textContent=DAYS[todayIdx];
+  renderMealPlan(); renderTimeline(); renderWeekGrid(); renderWorkoutTabs(); renderSummary(); renderMealChecks(); updateChart();
+</script>
+</body>
+</html>
